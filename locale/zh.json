@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "养眼仪",
+    "description": "通过 MCP 连接养眼仪，免登录查询商品；独立 OAuth 授权后只读访问账号、订单、收益、任务和挖矿数据。",
+    "detail": "README.zh.md"
+  }
+}

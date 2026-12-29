@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "GlassesPaw Connector",
+    "description": "MCP で GlassesPaw に接続し、ログインせずに商品を照会できます。独立した OAuth 認可後にのみ、アカウント、注文、収益、タスク、マイニングのデータを読み取ります。"
+  }
+}
