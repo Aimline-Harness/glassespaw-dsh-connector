@@ -1,0 +1,129 @@
+{
+  "name": "@glassespaw/dsh-connector",
+  "version": "0.1.0",
+  "description": "Connect to GlassesPaw through MCP with anonymous product tools and independently authorized account tools.",
+  "type": "module",
+  "main": "./lib/index.js",
+  "types": "./lib/index.d.ts",
+  "icon": "./icon.svg",
+  "packageManager": "pnpm@11.28.5",
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": "^0.3.0-rc.5"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Aimline-Harness/glassespaw-dsh-connector.git"
+  },
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./client": {
+      "types": "./lib/client/index.d.ts",
+      "default": "./lib/client.js"
+    },
+    "./locale/*.json": "./locale/*.json",
+    "./src/*": "./src/*",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "icon.svg",
+    "locale/*.json",
+    "lib",
+    "cordis.patch.yml",
+    "src",
+    "README.md",
+    "README.zh.md"
+  ],
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('lib', { recursive: true, force: true })\"",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "build:write": "tsc -p tsconfig.json && tsdown",
+    "verify:artifacts": "tsx scripts/verify-artifacts.ts",
+    "build": "pnpm run typecheck && pnpm run build:write && pnpm run verify:artifacts",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "harness:prepare": "tsx --tsconfig tsconfig.base.json scripts/prepare-harness.ts",
+    "release:pack": "tsx scripts/pack.ts",
+    "release:verify": "tsx scripts/verify.ts",
+    "release:sync": "tsx scripts/sync.ts",
+    "release:market": "tsx scripts/market.ts"
+  },
+  "license": "MIT",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-connector-account",
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-main-account"
+      ]
+    }
+  },
+  "dependencies": {
+    "@deepseek-ai/dsh-error": "^0.3.0-rc.5",
+    "@deepseek-ai/schemastery": "~3.20.1"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "^4.2.1"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.2.1",
+    "@deepseek-ai/cordis-plugin-loader": "1.2.1",
+    "@deepseek-ai/dsh-agent": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-app-boot": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-authorization": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-client-locale": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-client-test-runtime": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-client-ui-connector-account": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-client-ui-primitives": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-client-ui-renderer": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-client-ui-slots": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-config-editor": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-credentials": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-credentials-local": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-error": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-host-webserver": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-llm": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-mcp-account": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-mcp-client": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-mcp-manager": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-mcp-resources": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-plugin-market-index": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-scope": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-session-data-persisted": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-session-projection": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-settings": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-system-prompt": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-tool-registry-native": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-tool-testkit": "0.3.0-rc.5",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.5",
+    "@modelcontextprotocol/node": "2.0.0",
+    "@modelcontextprotocol/server": "2.2.0",
+    "@testing-library/react": "^16.3.3",
+    "@tsdown/css": "0.23.13",
+    "@types/node": "^22.20.1",
+    "@types/react": "~19.3.2",
+    "@types/react-dom": "~19.3.0",
+    "@types/semver": "^7.8.0",
+    "@vitest/coverage-v8": "^4.1.11",
+    "jsdom": "29.1.1",
+    "lightningcss": "1.33.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "semver": "^7.8.5",
+    "tsdown": "0.23.13",
+    "tsx": "^4.23.13",
+    "typescript": "6.0.3",
+    "vitest": "^4.1.11",
+    "yaml": "^2.9.0",
+    "zod": "4.6.6"
+  }
+}

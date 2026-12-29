@@ -1,0 +1,12 @@
+# The independent GlassesPaw grant uses the credential store, which headless disables.
+- id: credentials
+  disabled: false
+
+- insert:
+    - id: mcp-manager
+      name: '@deepseek-ai/dsh-mcp-manager'
+      inject: [credentials, mcpResources]
+    - id: glasses-paw
+      name: '@glassespaw/dsh-connector'
+      config:
+        url: !!js process.env.DSH_MCP_DEMO_URL

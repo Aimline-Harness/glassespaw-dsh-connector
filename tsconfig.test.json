@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true,
+    "rewriteRelativeImportExtensions": false,
+    "paths": {
+      "@deepseek-ai/dsh-client-locale/src/client/index.ts": ["./types/locale-runtime.d.ts"],
+      "@deepseek-ai/dsh-client-ui-connector-account/src/client/locales.ts": ["./types/connector-account-locales.d.ts"],
+      "@deepseek-ai/dsh-mcp-client/src/index.ts": ["./types/mcp-client.d.ts"],
+      "@deepseek-ai/dsh-mcp-client/src/oauth.ts": ["./types/mcp-client.d.ts"],
+      "@deepseek-ai/dsh-mcp-client/src/types.ts": ["./types/mcp-client.d.ts"]
+    }
+  },
+  "include": [
+    "src",
+    "types",
+    "tests",
+    "scripts",
+    "tsdown.config.ts",
+    "vitest.config.ts"
+  ]
+}

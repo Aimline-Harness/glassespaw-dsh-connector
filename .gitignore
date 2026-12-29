@@ -1,0 +1,8 @@
+node_modules/
+.harness/
+tsconfig.harness.json
+lib/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store

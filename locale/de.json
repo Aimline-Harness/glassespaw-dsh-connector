@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "GlassesPaw Connector",
+    "description": "Stellen Sie über MCP eine Verbindung zu GlassesPaw her. Fragen Sie Produkte ohne Anmeldung ab; greifen Sie erst nach einer unabhängigen OAuth-Autorisierung lesend auf Konto-, Bestell-, Einnahmen-, Aufgaben- und Mining-Daten zu."
+  }
+}

@@ -1,0 +1,213 @@
+name: GlassesPaw Connector
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Publish a new package release or regenerate only the plugin index.
+        type: choice
+        options: [release, index]
+        default: release
+      version:
+        description: Exact version expected in package.json; empty reads the manifest.
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  DSH_TELEMETRY_DISABLED: '1'
+  ARTIFACT_DIR: dist/release
+  RELEASE_URL: https://github.com/Aimline-Harness/glassespaw-dsh-connector
+  INDEX_URL: https://aimline-harness.github.io/glassespaw-dsh-connector/index.json
+
+jobs:
+  verify:
+    name: Test and verify the final artifact
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    concurrency:
+      group: glassespaw-connector-verify-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          clean: true
+
+      - uses: pnpm/action-setup@v5.0.0
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - uses: actions/cache@v6.1.0
+        with:
+          path: .harness
+          key: ${{ runner.os }}-glassespaw-harness-${{ hashFiles('harness.json') }}
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run harness:prepare
+      - run: pnpm run build
+      - run: pnpm run test
+      - run: pnpm run harness:prepare --build
+      - run: pnpm run release:pack --out "$ARTIFACT_DIR" --version "${{ inputs.version }}"
+      - run: pnpm run release:verify --from "$ARTIFACT_DIR" --dsh-version "$(node -p "require('./harness.json').runtimeVersion")"
+
+      - uses: actions/upload-artifact@v7.0.1
+        with:
+          name: glassespaw-dsh-connector
+          path: dist/release
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish the release or index
+    if: github.event_name == 'workflow_dispatch' && needs.verify.result == 'success'
+    needs: [verify]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: glassespaw-release
+    permissions:
+      contents: write
+    concurrency:
+      group: glassespaw-connector-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+          clean: true
+
+      - uses: pnpm/action-setup@v5.0.0
+      - uses: actions/setup-node@v7.0.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - uses: actions/cache@v6.1.0
+        with:
+          path: .harness
+          key: ${{ runner.os }}-glassespaw-harness-${{ hashFiles('harness.json') }}
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run harness:prepare --build
+
+      - uses: actions/download-artifact@v8.0.1
+        with:
+          name: glassespaw-dsh-connector
+          path: dist/release
+
+      - name: Read the verified artifact
+        id: artifact
+        run: |
+          node --input-type=module <<'NODE' >> "$GITHUB_OUTPUT"
+          import { readFileSync } from 'node:fs'
+          const artifact = JSON.parse(readFileSync(process.env.ARTIFACT_DIR + '/artifact.json', 'utf8'))
+          for (const field of ['name', 'version', 'sourceCommit']) console.log(`${field}=${artifact[field]}`)
+          NODE
+
+      - name: Check out the release branch
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: http.https://github.com/.extraheader
+          GIT_CONFIG_VALUE_0: 'AUTHORIZATION: bearer ${{ github.token }}'
+        run: |
+          if ! release_ref=$(git ls-remote "$RELEASE_URL" refs/heads/release); then
+            echo 'Cannot read the release branch.'; exit 1;
+          fi
+          if [ -n "$release_ref" ]; then
+            git clone --branch release "$RELEASE_URL" publication
+          else
+            git clone --no-checkout "$RELEASE_URL" publication
+            git -C publication switch --orphan release
+          fi
+          git -C publication config user.name "github-actions[bot]"
+          git -C publication config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Stage the verified package
+        if: inputs.operation == 'release'
+        run: pnpm run release:sync --from "$ARTIFACT_DIR" --repository-dir publication
+
+      - name: Commit and verify the fixed package revision
+        if: inputs.operation == 'release'
+        id: package
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: http.https://github.com/.extraheader
+          GIT_CONFIG_VALUE_0: 'AUTHORIZATION: bearer ${{ github.token }}'
+        run: |
+          release_commit=$(git -C publication log --all-match \
+            --grep="^release: ${{ steps.artifact.outputs.name }}@${{ steps.artifact.outputs.version }}$" \
+            --grep="Source: ${{ steps.artifact.outputs.sourceCommit }}" --format=%H -1 2>/dev/null || true)
+          git -C publication add -A
+          tag="v${{ steps.artifact.outputs.version }}"
+          if git -C publication rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            test -n "$release_commit" || { echo 'The published version belongs to another source revision.'; exit 1; }
+            git -C publication diff --quiet "$tag" -- . || {
+              echo 'The verified package differs from the existing immutable tag.'; exit 1;
+            }
+          fi
+          if git -C publication diff --cached --quiet; then
+            commit="$release_commit"
+            test -n "$commit" || { echo 'Package content exists without its matching release commit.'; exit 1; }
+          else
+            git -C publication commit \
+              -m "release: ${{ steps.artifact.outputs.name }}@${{ steps.artifact.outputs.version }}" \
+              -m "Source: ${{ steps.artifact.outputs.sourceCommit }}" \
+              -m "CI: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            commit=$(git -C publication rev-parse HEAD)
+            git -C publication push origin release
+          fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          pnpm run release:verify --from "$ARTIFACT_DIR" --dsh-version \
+            "$(node -p "require('./harness.json').runtimeVersion")" --spec "git+$RELEASE_URL.git#$commit"
+
+      - name: Create the immutable tag and GitHub Release
+        if: inputs.operation == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: http.https://github.com/.extraheader
+          GIT_CONFIG_VALUE_0: 'AUTHORIZATION: bearer ${{ github.token }}'
+        run: |
+          tag="v${{ steps.artifact.outputs.version }}"
+          commit="${{ steps.package.outputs.commit }}"
+          if git -C publication rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            test "$(git -C publication rev-list -n 1 "$tag")" = "$commit"
+          else
+            git -C publication tag "$tag" "$commit"
+            git -C publication push origin "refs/tags/$tag"
+          fi
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --verify-tag --title "GlassesPaw Connector ${{ steps.artifact.outputs.version }}" \
+              --notes "Source: ${{ steps.artifact.outputs.sourceCommit }}"$'\n'"CI: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi
+
+      - name: Generate and publish the plugin index
+        env:
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: http.https://github.com/.extraheader
+          GIT_CONFIG_VALUE_0: 'AUTHORIZATION: bearer ${{ github.token }}'
+        run: |
+          pnpm run release:market --release-dir publication --from "$ARTIFACT_DIR" --out docs
+          git add docs
+          if ! git diff --cached --quiet; then
+            git commit -m "market: ${{ steps.artifact.outputs.name }}@${{ steps.artifact.outputs.version }}"
+            git push origin main
+          fi
+
+      - name: Report publication
+        run: |
+          {
+            echo '### GlassesPaw Connector'
+            echo
+            echo '- Package: `${{ steps.artifact.outputs.name }}@${{ steps.artifact.outputs.version }}`'
+            echo '- Operation: `${{ inputs.operation }}`'
+            echo '- Index: ${{ env.INDEX_URL }}'
+          } >> "$GITHUB_STEP_SUMMARY"

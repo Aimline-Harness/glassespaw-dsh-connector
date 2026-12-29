@@ -1,0 +1,9 @@
+version: 1
+scenario: glasses-paw-plugin
+profile: headless
+composition: glasses-paw-plugin
+recording: authored
+header:
+  class: glasses-paw-plugin
+  pin: true
+  changes: 1
