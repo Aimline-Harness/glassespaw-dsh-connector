@@ -21,6 +21,9 @@ permissions:
 
 env:
   DSH_TELEMETRY_DISABLED: '1'
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: http.https://github.com/.extraheader
+  GIT_CONFIG_VALUE_0: 'AUTHORIZATION: bearer ${{ github.token }}'
   ARTIFACT_DIR: dist/release
   RELEASE_URL: https://github.com/Aimline-Harness/glassespaw-dsh-connector
   INDEX_URL: https://aimline-harness.github.io/glassespaw-dsh-connector/index.json

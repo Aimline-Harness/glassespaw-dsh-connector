@@ -4,6 +4,7 @@ import { parse } from 'yaml'
 
 interface Workflow {
   readonly permissions?: Record<string, string>
+  readonly env?: Record<string, string>
   readonly jobs: Record<string, {
     permissions?: Record<string, string>
     environment?: string
@@ -20,6 +21,11 @@ describe('publication workflows', () => {
   it('keeps verification read-only and serializes approved same-repository publication', () => {
     const definition = workflow('.github/workflows/connector.yml')
     expect(definition.jobs.verify?.permissions).toBeUndefined()
+    expect(definition.env).toMatchObject({
+      GIT_CONFIG_COUNT: '1',
+      GIT_CONFIG_KEY_0: 'http.https://github.com/.extraheader',
+      GIT_CONFIG_VALUE_0: 'AUTHORIZATION: bearer ${{ github.token }}',
+    })
     expect(definition.jobs.publish).toMatchObject({
       environment: 'glassespaw-release',
       permissions: { contents: 'write' },
