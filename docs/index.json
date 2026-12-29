@@ -1,0 +1,47 @@
+{
+  "format": 1,
+  "title": "GlassesPaw plugins",
+  "plugins": [
+    {
+      "name": "@glassespaw/dsh-connector",
+      "title": {
+        "en": "GlassesPaw Connector",
+        "de": "GlassesPaw Connector",
+        "es": "GlassesPaw Connector",
+        "fr": "GlassesPaw Connector",
+        "ja": "GlassesPaw Connector",
+        "pt": "GlassesPaw Connector",
+        "ru": "GlassesPaw Connector",
+        "zh": "养眼仪"
+      },
+      "description": {
+        "en": "Connect to GlassesPaw through MCP. Query products without signing in; read account, order, earnings, task, and mining data only after independent OAuth authorization.",
+        "de": "Stellen Sie über MCP eine Verbindung zu GlassesPaw her. Fragen Sie Produkte ohne Anmeldung ab; greifen Sie erst nach einer unabhängigen OAuth-Autorisierung lesend auf Konto-, Bestell-, Einnahmen-, Aufgaben- und Mining-Daten zu.",
+        "es": "Conecte con GlassesPaw mediante MCP. Consulte productos sin iniciar sesión; acceda en modo de solo lectura a datos de cuenta, pedidos, ganancias, tareas y minería únicamente tras una autorización OAuth independiente.",
+        "fr": "Connectez-vous à GlassesPaw via MCP. Consultez des produits sans connexion ; accédez en lecture seule aux données de compte, commandes, revenus, tâches et minage uniquement après une autorisation OAuth indépendante.",
+        "ja": "MCP で GlassesPaw に接続し、ログインせずに商品を照会できます。独立した OAuth 認可後にのみ、アカウント、注文、収益、タスク、マイニングのデータを読み取ります。",
+        "pt": "Conecte-se ao GlassesPaw por MCP. Consulte produtos sem iniciar sessão; aceda apenas para leitura aos dados de conta, pedidos, ganhos, tarefas e mineração somente após uma autorização OAuth independente.",
+        "ru": "Подключайтесь к GlassesPaw через MCP. Запрашивайте товары без входа; доступ только для чтения к данным аккаунта, заказов, доходов, задач и майнинга предоставляется только после независимой OAuth-авторизации.",
+        "zh": "通过 MCP 连接养眼仪，免登录查询商品；独立 OAuth 授权后只读访问账号、订单、收益、任务和挖矿数据。"
+      },
+      "icon": "icons/glasses-paw.svg",
+      "repository": {
+        "url": "https://github.com/Aimline-Harness/glassespaw-dsh-connector"
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1798534168,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Aimline-Harness/glassespaw-dsh-connector",
+            "commit": "d3217a2f206ead3bef9a0a5a89831a24e110dfb7"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.5"
+          }
+        }
+      ]
+    }
+  ]
+}
