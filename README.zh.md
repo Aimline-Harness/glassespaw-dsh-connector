@@ -18,6 +18,22 @@ https://aimline-harness.github.io/glassespaw-dsh-connector/index.json
 git+https://github.com/Aimline-Harness/glassespaw-dsh-connector.git#<commit>
 ```
 
+### 通过自定义 npm registry 安装
+
+公开包可以直接在**插件 → 添加插件**的自定义地址中输入 tarball 地址，无需配置全局 registry：
+
+```text
+https://registry.xspace.fund/@glassespaw/dsh-connector/-/dsh-connector-0.1.1.tgz
+```
+
+如果希望按包名安装和检查更新，在当前 Harness profile 的 `.npmrc` 中添加：
+
+```ini
+registry=https://registry.xspace.fund/
+```
+
+然后安装 `@glassespaw/dsh-connector@0.1.1`。该配置只影响当前 profile；直接 tarball 安装不需要这项配置。
+
 `package.json` 的 `engines.dsh` 是从 `dev` 分发的 Harness 构建在安装时的兼容性约定。
 
 ## 使用
@@ -104,6 +120,30 @@ pnpm run test
 在 `release.json` 的 `revokedVersions` 中加入精确版本，合并后使用同一工作流的 `index` 操作。生成器读取不可变发布标签，只删除指定版本，校验结果并提交 `docs/`。
 
 删除全部版本会直接失败。需要替代问题版本时，以更高的新版本号发布经过检查的内容，不修改历史。已经运行撤销版本的用户会保留本地安装，直到显式安装其他版本。
+
+## 自建 Verdaccio 发布
+
+首次配置时，在项目根目录创建 `.verdaccio/`，然后注册账号。该目录已被 `.gitignore` 排除，账号密码和 token 只保存在这个目录中：
+
+```sh
+mkdir -p .verdaccio
+chmod 700 .verdaccio
+NPM_CONFIG_USERCONFIG="$PWD/.verdaccio/npmrc" npm adduser --registry="https://registry.xspace.fund/"
+```
+
+之后每次发布运行：
+
+```sh
+pnpm run release:verdaccio
+```
+
+该命令依次执行完整构建和测试、生成最终 tarball，并使用 `.verdaccio/npmrc` 中的凭据发布公开包。命令输出直接安装地址。需要指定版本或输出目录时，可运行 `pnpm run release:verdaccio --version <精确版本> --out <产物目录>`。
+
+在本体的“添加自定义地址插件”中，应使用输出中的 tarball 地址，而不是 registry 根地址或插件索引地址。当前版本的直接安装地址为：
+
+```text
+https://registry.xspace.fund/@glassespaw/dsh-connector/-/dsh-connector-0.1.1.tgz
+```
 
 ## 仓库设置
 
