@@ -19,6 +19,7 @@
 
 ## 发布
 
+- 后续默认仅通过自建 Verdaccio 发布，不主动创建 GitHub Release、版本标签或更新 GitHub 插件索引；只有用户明确要求 GitHub 发布时才执行。
 - 源码进入 `main`，预构建包进入 `release`，版本标签使用 `vX.Y.Z`。
 - `package.json.version`、工作流输入、标签和索引版本必须一致。
 - 发布只能使用通过验收的最终 tarball。不得从源码分支直接安装需要构建的版本。
