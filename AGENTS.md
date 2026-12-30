@@ -24,4 +24,5 @@
 - 发布只能使用通过验收的最终 tarball。不得从源码分支直接安装需要构建的版本。
 - 发布提交和标签采用追加历史，禁止强制推送、删除或覆盖。
 - 撤版只修改 `release.json` 的 `revokedVersions`，然后运行工作流的 `index` 操作。
+- 自建 Verdaccio 发布使用 `pnpm run release:verdaccio`。账号密码和 token 只保存在被 Git 忽略的 `.verdaccio/`，公开包可通过输出的 tarball 地址直接安装。
 - 模型指导或工具可见性变化必须同步更新 `snapshots/glasses-paw-plugin/` 和对应测试。

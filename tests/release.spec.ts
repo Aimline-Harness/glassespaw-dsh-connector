@@ -5,6 +5,7 @@ import { describe, expect, it, onTestFinished } from 'vitest'
 import { readRecord, readReleaseConfig, type ReleaseArtifact } from '../scripts/config.ts'
 import { generateMarket } from '../scripts/market.ts'
 import { capture } from '../scripts/process.ts'
+import { publicTarballUrl } from '../scripts/publish-verdaccio.ts'
 import { syncRelease } from '../scripts/sync.ts'
 import { verifyRelease } from '../scripts/verify.ts'
 
@@ -80,6 +81,21 @@ describe('release checkout and market generation', () => {
     }
     expect(index.plugins[0]?.title.zh).toBe('GlassesPaw Connector')
     expect(index.plugins[0]?.versions[0]?.source.commit).toBe(commit)
+  })
+
+  it('builds the public Verdaccio tarball URL and exposes its publish command', () => {
+    expect(publicTarballUrl({ name: '@glassespaw/dsh-connector', tarball: 'glassespaw-dsh-connector-0.1.0.tgz' }))
+      .toBe('https://registry.xspace.fund/@glassespaw/dsh-connector/-/glassespaw-dsh-connector-0.1.0.tgz')
+    expect(readRecord('package.json').scripts).toMatchObject({ 'release:verdaccio': 'tsx scripts/publish-verdaccio.ts' })
+  })
+
+  it('documents custom registry installation with the current version', () => {
+    const version = readRecord('package.json').version
+    for (const path of ['README.md', 'README.zh.md']) {
+      const content = readFileSync(path, 'utf8')
+      expect(content).toContain(`https://registry.xspace.fund/@glassespaw/dsh-connector/-/dsh-connector-${String(version)}.tgz`)
+      expect(content).toContain('registry=https://registry.xspace.fund/')
+    }
   })
 
   it('ships the formal Chinese name and selects the Chinese detail document', () => {

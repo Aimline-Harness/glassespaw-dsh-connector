@@ -18,6 +18,22 @@ Install **GlassesPaw Connector** from the index. To install a reviewed revision 
 git+https://github.com/Aimline-Harness/glassespaw-dsh-connector.git#<commit>
 ```
 
+### Install from a custom npm registry
+
+The public package can be installed directly from its tarball URL under **Plugins → Add plugin**, without configuring a global registry:
+
+```text
+https://registry.xspace.fund/@glassespaw/dsh-connector/-/dsh-connector-0.1.1.tgz
+```
+
+To install by package name and discover updates, add this to the current Harness profile's `.npmrc`:
+
+```ini
+registry=https://registry.xspace.fund/
+```
+
+Then install `@glassespaw/dsh-connector@0.1.1`. This setting applies only to that profile and is unnecessary for direct tarball installation.
+
 The `engines.dsh` range in `package.json` is the install-time compatibility contract for Harness builds distributed from `dev`.
 
 ## Use
@@ -104,6 +120,30 @@ The workflow verifies the final tarball with the pinned Harness CLI, commits the
 Add the exact version to `revokedVersions` in `release.json`, merge that change, and run the same workflow with the `index` operation. The generator reads immutable release tags, removes exactly those versions, validates the result, and commits `docs/`.
 
 Removing every version is an error. To replace a broken release without changing history, publish the reviewed content under a new higher version. Users already running a withdrawn version keep their local installation until they explicitly install another version.
+
+## Publish to Verdaccio
+
+For the initial setup, create `.verdaccio/` in the project root and register an account. The directory is ignored by Git and holds the account credentials and token locally:
+
+```sh
+mkdir -p .verdaccio
+chmod 700 .verdaccio
+NPM_CONFIG_USERCONFIG="$PWD/.verdaccio/npmrc" npm adduser --registry="https://registry.xspace.fund/"
+```
+
+For subsequent releases, run:
+
+```sh
+pnpm run release:verdaccio
+```
+
+This runs the complete build and tests, packs the final tarball, and publishes it as a public package with the credentials in `.verdaccio/npmrc`. The command prints the direct installation URL. Use `--version <exact-version>` or `--out <artifact-directory>` to override the version check or output directory.
+
+When adding a plugin by custom address in Harness, use the printed tarball URL rather than the registry root or plugin index URL. The current version is available at:
+
+```text
+https://registry.xspace.fund/@glassespaw/dsh-connector/-/dsh-connector-0.1.1.tgz
+```
 
 ## Repository settings
 

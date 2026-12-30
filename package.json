@@ -1,6 +1,6 @@
 {
   "name": "@glassespaw/dsh-connector",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Connect to GlassesPaw through MCP with anonymous product tools and independently authorized account tools.",
   "type": "module",
   "main": "./lib/index.js",
@@ -50,7 +50,8 @@
     "release:pack": "tsx scripts/pack.ts",
     "release:verify": "tsx scripts/verify.ts",
     "release:sync": "tsx scripts/sync.ts",
-    "release:market": "tsx scripts/market.ts"
+    "release:market": "tsx scripts/market.ts",
+    "release:verdaccio": "tsx scripts/publish-verdaccio.ts"
   },
   "license": "MIT",
   "dsh": {
